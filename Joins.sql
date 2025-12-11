@@ -1,0 +1,176 @@
+-- JOINS
+
+CREATE DATABASE JOINS;
+USE JOINS;
+
+CREATE TABLE customers (
+    c_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    city VARCHAR(50),
+    age INT
+);
+
+INSERT INTO customers (c_id, name, city, age) VALUES
+(1, 'Ramesh', 'Hyderabad', 28),
+(2, 'Suresh', 'Bangalore', 32),
+(3, 'Priya', 'Chennai', 25),
+(4, 'Kiran', 'Hyderabad', 30),
+(5, 'Meena', 'Mumbai', 27),
+(6, 'Arjun', 'Pune', 29),
+(7, 'Sneha', 'Delhi', 35),
+(8, 'Vijay', 'Hyderabad', 31),
+(9, 'Divya', 'Chennai', 26),
+(10, 'Rahul', 'Mumbai', 33),
+(11, 'Anita', 'Pune', 24),
+(12, 'Naveen', 'Bangalore', 36),
+(13, 'Harsha', 'Hyderabad', 28),
+(14, 'Lavanya', 'Delhi', 22),
+(15, 'Rohit', 'Chennai', 29),
+(16, 'Swathi', 'Mumbai', 27),
+(17, 'Manoj', 'Pune', 34),
+(18, 'Deepa', 'Bangalore', 30),
+(19, 'Akhil', 'Hyderabad', 26),
+(20, 'Chaitra', 'Chennai', 23);
+
+SELECT * FROM CUSTOMERS;
+
+CREATE TABLE orders (
+    o_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    price DECIMAL(10,2),
+    c_id INT,
+    FOREIGN KEY (c_id) REFERENCES customers(c_id)
+);
+INSERT INTO orders (o_id, name, price, c_id) VALUES
+(101, 'Mobile Phone', 15000.00, 1),
+(102, 'Laptop', 55000.00, 2),
+(103, 'Headphones', 2500.00, 3),
+(104, 'Smartwatch', 7000.00, 1),
+(105, 'Air Conditioner', 35000.00, 4),
+(106, 'Television', 48000.00, 5),
+(107, 'Refrigerator', 42000.00, 6),
+(108, 'Shoes', 2000.00, 7),
+(109, 'Microwave', 9000.00, 8),
+(110, 'Washing Machine', 28000.00, 9),
+(111, 'Tablet', 23000.00, 10),
+(112, 'Books', 1500.00, 11),
+(113, 'Camera', 45000.00, 12),
+(114, 'Keyboard', 1200.00, 13),
+(115, 'Monitor', 14000.00, 14),
+(116, 'Charger', 800.00, 15),
+(117, 'Fan', 1800.00, 16),
+(118, 'Printer', 9000.00, 17),
+(119, 'Shoes', 2500.00, 18),
+(120, 'Laptop Bag', 1500.00, 19);
+
+SELECT * FROM ORDERS;
+
+-- WHO DIDNT ORDERED
+SELECT * FROM CUSTOMERS WHERE C_ID NOT IN (SELECT DISTINCT(C_ID) FROM ORDERS);
+
+-- INNER JOIN
+SELECT * FROM CUSTOMERS 
+INNER JOIN 
+ORDERS ON CUSTOMERS.C_ID = ORDERS.C_ID;
+ 
+SELECT C.C_ID,C.NAME,COUNT(*) FROM CUSTOMERS AS C INNER JOIN orders AS O ON C.c_id = O.c_id GROUP BY C.C_ID ORDER BY COUNT(*) DESC;
+
+SELECT * FROM CUSTOMERS C
+INNER JOIN 
+ORDERS O  ON C.C_ID = O.C_ID;
+
+-- LEFT JOIN  - ALL MATHCHES WITH RIGHT TABLE AND ASO COMMAN IN BOTH IF NOT PRINT NULL
+SELECT * FROM CUSTOMERS C
+RIGHT JOIN
+ORDERS O ON C.C_ID = O.C_ID;
+
+-- RIGHT JOIN - ALL MATCHES IN BOTH AND PRINT NOT MATACH AS NULL
+SELECT * FROM CUSTOMERS C
+LEFT JOIN
+ORDERS O ON C.C_ID = O.C_ID;
+
+-- FULL OUTER  JOIN
+SELECT * FROM CUSTOMERS C
+RIGHT JOIN
+ORDERS O ON C.C_ID = O.C_ID
+UNION
+SELECT * FROM CUSTOMERS C
+LEFT JOIN
+ORDERS O ON C.C_ID = O.C_ID;
+
+
+-- inner join examples
+
+-- least orders
+SELECT C.NAME,COUNT(*) FROM CUSTOMERS C 
+INNER JOIN ORDERS O ON C.C_ID = O.C_ID GROUP BY C.NAME,C.C_ID
+HAVING COUNT(*) = (SELECT COUNT(*) FROM ORDERS GROUP BY C_ID ORDER BY COUNT(*) LIMIT 1);
+
+-- Highest orders 
+SELECT C.NAME,COUNT(*) FROM CUSTOMERS C 
+INNER JOIN ORDERS O ON C.C_ID = O.C_ID GROUP BY C.NAME,C.C_ID
+HAVING COUNT(*) = (SELECT COUNT(*) FROM ORDERS GROUP BY C_ID ORDER BY COUNT(*) desc LIMIT 1);
+ 
+ 
+ -- WHICH AGE CATEORY MORE ORDERS
+SELECT AGE,COUNT(*) AS TOTAL_ORDERS FROM CUSTOMERS 
+INNER JOIN 
+ORDERS ON CUSTOMERS.C_ID = ORDERS.C_ID 
+GROUP BY AGE  ORDER BY COUNT(*) DESC LIMIT 1;
+
+
+ 
+CREATE TABLE Manager (
+    manager_id INT PRIMARY KEY,
+    manager_name VARCHAR(100) NOT NULL,
+    department VARCHAR(50),
+    salary DECIMAL(10,2) NOT NULL
+);
+INSERT INTO Manager (manager_id, manager_name, department, salary)
+VALUES
+(1, 'Alice Johnson', 'Sales', 85000.00),
+(2, 'Bob Smith', 'IT', 95000.00),
+(3, 'Carol White', 'HR', 78000.00);
+
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(100) NOT NULL,
+    age INT,
+    manager_id INT,
+    salary DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (manager_id) REFERENCES Manager(manager_id)
+);
+INSERT INTO Employee (emp_id, emp_name, age, manager_id, salary)
+VALUES
+(101, 'David Brown', 28, 1, 45000.00),
+(102, 'Emma Wilson', 32, 1, 48000.00),
+(103, 'Frank Miller', 26, 2, 52000.00),
+(104, 'Grace Lee', 29, 2, 50000.00),
+(105, 'Henry Adams', 35, 3, 55000.00);
+
+SELECT * FROM employee;
+SELECT * FROM MANAGER;
+
+SELECT M.MANAGER_ID,M.MANAGER_NAME,COUNT(*) FROM MANAGER M INNER JOIN EMPLOYEE E ON M.MANAGER_ID = E.MANAGER_ID GROUP BY M.MANAGER_ID,M.MANAGER_NAME; 
+
+-- MANAGER WITH LEAST EMPLOYEES
+SELECT M.MANAGER_NAME FROM MANAGER M INNER JOIN EMPLOYEE E ON M.MANAGER_ID = E.MANAGER_ID GROUP BY M.MANAGER_ID,M.MANAGER_NAME HAVING COUNT(*) = 
+(SELECT COUNT(*) FROM MANAGER M INNER JOIN EMPLOYEE E ON M.MANAGER_ID = E.MANAGER_ID GROUP BY M.MANAGER_ID,M.MANAGER_NAME ORDER BY COUNT(*)  LIMIT 1); 
+
+SELECT COUNT(*) FROM MANAGER M INNER JOIN EMPLOYEE E ON M.MANAGER_ID = E.MANAGER_ID GROUP BY M.MANAGER_ID,M.MANAGER_NAME ORDER BY COUNT(*); 
+
+-- MANAGER WITH HIGHEST NUM OF EMPM 
+SELECT M.MANAGER_NAME,COUNT(*) FROM MANAGER M INNER JOIN EMPLOYEE E ON M.MANAGER_ID = E.MANAGER_ID GROUP BY M.MANAGER_ID,M.MANAGER_NAME HAVING COUNT(*) =
+(SELECT COUNT(*) FROM MANAGER M INNER JOIN EMPLOYEE E ON M.MANAGER_ID = E.MANAGER_ID GROUP BY M.MANAGER_ID,M.MANAGER_NAME ORDER BY COUNT(*) DESC LIMIT 1); 
+
+
+
+
+show tables;
+
+
+
+
+
+
+
